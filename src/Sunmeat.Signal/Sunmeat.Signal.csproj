@@ -1,0 +1,26 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFrameworks>$(SignalFrameworks)</TargetFrameworks>
+    <Version>1.0.0</Version>
+    <Authors>Олександр Загоруйко</Authors>
+    <Company>sunmeat.dev</Company>
+    <Copyright>Copyright © 2026 Oleksandr Zahoruiko (sunmeat.dev)</Copyright>
+    <PackageReleaseNotes>Initial notification delivery APIs.</PackageReleaseNotes>
+    <PackageTags>notifications;email;webhook;telegram;messaging;dotnet</PackageTags>
+    <PublishRepositoryUrl>true</PublishRepositoryUrl>
+    <Description>Unified local notifications and message delivery for .NET.</Description>
+    <PackageProjectUrl>https://sunmeat.dev/</PackageProjectUrl>
+    <RepositoryUrl>https://github.com/sunmeat/signal</RepositoryUrl>
+    <RepositoryType>git</RepositoryType>
+    <PackageLicenseExpression>MIT</PackageLicenseExpression>
+    <PackageReadmeFile>README.md</PackageReadmeFile>
+    <PackageIcon>signal.png</PackageIcon>
+    <IncludeSymbols>true</IncludeSymbols>
+    <SymbolPackageFormat>snupkg</SymbolPackageFormat>
+    <EnablePackageValidation>true</EnablePackageValidation>
+  </PropertyGroup>
+  <ItemGroup>
+    <InternalsVisibleTo Include="Signal.Tests" />
+    <None Include="../../README.md;../../README.uk.md;../../docs/signal.png" Pack="true" PackagePath="/" />
+  </ItemGroup>
+</Project>

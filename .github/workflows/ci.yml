@@ -1,0 +1,44 @@
+name: CI
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  verify:
+    strategy:
+      matrix:
+        os: [ubuntu-latest, windows-latest, macos-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+      - uses: actions/setup-dotnet@26b0ec14cb23fa6904739307f278c14f94c95bf1 # v5
+        with:
+          dotnet-version: |
+            8.0.x
+            9.0.x
+            10.0.x
+            11.0.x
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6
+        with:
+          python-version: '3.x'
+      - run: dotnet restore --locked-mode
+      - run: dotnet format --verify-no-changes --no-restore
+      - run: dotnet build -c Release --no-restore
+      - run: dotnet test -c Release --no-build --collect "XPlat Code Coverage"
+      - run: dotnet run -c Release --no-build --project examples/QuickStart
+      - run: dotnet pack -c Release --no-build -o artifacts
+      - if: runner.os != 'Windows'
+        shell: bash
+        run: |
+          bash scripts/check-readme.sh
+          bash scripts/check-package.sh artifacts
+      - if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          ./scripts/check-readme.ps1
+          ./scripts/check-package.ps1 artifacts
+      - if: runner.os == 'Linux'
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: signal-nuget-build
+          path: artifacts/Sunmeat.Signal*.1.0.0.*nupkg
+          if-no-files-found: error

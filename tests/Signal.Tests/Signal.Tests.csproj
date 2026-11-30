@@ -1,0 +1,15 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFrameworks>$(SignalFrameworks)</TargetFrameworks>
+    <IsPackable>false</IsPackable>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="Microsoft.NET.Test.Sdk" Version="17.14.1" />
+    <PackageReference Include="xunit" Version="2.9.3" />
+    <PackageReference Include="xunit.runner.visualstudio" Version="3.1.5" PrivateAssets="all" />
+    <PackageReference Include="coverlet.collector" Version="6.0.4" PrivateAssets="all" />
+    <ProjectReference Include="../../src/Sunmeat.Signal/Sunmeat.Signal.csproj" />
+    <ProjectReference Include="../../src/Sunmeat.Signal.Persistence.Sqlite/Sunmeat.Signal.Persistence.Sqlite.csproj" />
+    <ProjectReference Include="../../src/Sunmeat.Signal.Extensions.DependencyInjection/Sunmeat.Signal.Extensions.DependencyInjection.csproj" />
+  </ItemGroup>
+</Project>

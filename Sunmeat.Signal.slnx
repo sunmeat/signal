@@ -1,0 +1,8 @@
+<Solution>
+  <Project Path="src/Sunmeat.Signal/Sunmeat.Signal.csproj" />
+  <Project Path="src/Sunmeat.Signal.Persistence.Sqlite/Sunmeat.Signal.Persistence.Sqlite.csproj" />
+  <Project Path="tests/Signal.Tests/Signal.Tests.csproj" />
+  <Project Path="examples/QuickStart/QuickStart.csproj" />
+  <Project Path="src/Sunmeat.Signal.Extensions.DependencyInjection/Sunmeat.Signal.Extensions.DependencyInjection.csproj" />
+  <Project Path="benchmarks/Signal.Benchmarks/Signal.Benchmarks.csproj" />
+</Solution>
