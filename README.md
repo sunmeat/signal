@@ -55,6 +55,32 @@ templates, and bounded retries. SQLite and DI registration are optional packages
 
 [Delivery and security documentation](https://github.com/sunmeat/signal/blob/main/docs/delivery.md)
 
+## Preview a Telegram notification
+
+Supply the bot token and chat ID through environment variables. This example only previews the notification.
+
+```csharp
+using Sunmeat.Signal;
+
+public static class TelegramExample
+{
+    public static async Task PreviewAsync(CancellationToken cancellationToken = default)
+    {
+        var token = Environment.GetEnvironmentVariable("SIGNAL_TELEGRAM_BOT_TOKEN")
+            ?? throw new InvalidOperationException("Configure the Telegram bot token.");
+        var chatId = Environment.GetEnvironmentVariable("SIGNAL_TELEGRAM_CHAT_ID")
+            ?? throw new InvalidOperationException("Configure the Telegram chat ID.");
+
+        using var channel = HttpNotificationChannel.Telegram(token);
+        var client = Signal.Create(options => options.AddChannel(channel));
+        var preview = await client.Message("Deployment completed.")
+            .Telegram(chatId)
+            .PreviewDetailsAsync(cancellationToken);
+        Console.WriteLine(preview.Single().Status);
+    }
+}
+```
+
 ## Routes, localization, and HTML reports
 
 Detailed previews show rendered text and attachment metadata for eligible channels. Fallback stops on success or an ambiguous outcome. This example writes a self-contained report with aggregate delivery results.

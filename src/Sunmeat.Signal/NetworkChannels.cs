@@ -26,6 +26,7 @@ public sealed class SmtpChannel : INotificationChannel
 
     public string Name => "email";
     public ChannelCapabilities Capabilities => new(Html: true, Attachments: true);
+    public bool CanDeliverTo(Recipient recipient) => MailAddress.TryCreate(recipient.Address, out _);
 
     public async ValueTask<DeliveryResult> SendAsync(Notification notification, Recipient recipient, CancellationToken cancellationToken)
     {
@@ -101,6 +102,9 @@ public sealed partial class HttpNotificationChannel : INotificationChannel, IDis
         _ => 32_000
     });
 
+    public bool CanDeliverTo(Recipient recipient) =>
+        Name != "telegram" || recipient.Address is not null && ChatId().IsMatch(recipient.Address);
+
     public static HttpNotificationChannel Telegram(string botToken)
     {
         if (botToken is null || !BotToken().IsMatch(botToken))
@@ -126,7 +130,7 @@ public sealed partial class HttpNotificationChannel : INotificationChannel, IDis
     public async ValueTask<DeliveryResult> SendAsync(Notification notification, Recipient recipient, CancellationToken cancellationToken)
     {
         var text = notification.Title is null ? notification.Body : notification.Title + "\n" + notification.Body;
-        if (Name == "telegram" && (recipient.Address is null || !ChatId().IsMatch(recipient.Address)))
+        if (!CanDeliverTo(recipient))
             return new(Name, DeliveryStatus.Rejected);
         using var request = new HttpRequestMessage(HttpMethod.Post, _endpoint);
         request.Content = Name switch

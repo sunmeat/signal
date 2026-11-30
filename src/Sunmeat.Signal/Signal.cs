@@ -63,6 +63,8 @@ public interface INotificationChannel
 {
     string Name { get; }
     ChannelCapabilities Capabilities => new();
+    /// <summary>Checks recipient syntax without transport or other side effects.</summary>
+    bool CanDeliverTo(Recipient recipient) => true;
     ValueTask<DeliveryResult> SendAsync(Notification notification, Recipient recipient, CancellationToken cancellationToken);
 }
 
@@ -217,6 +219,8 @@ public sealed class SignalClient
             return new(channel, DeliveryStatus.Rejected, 0);
         try
         {
+            if (!slot.Channel.CanDeliverTo(recipient))
+                return new(channel, DeliveryStatus.Rejected, 0);
             if (!preview && _authorize is not null && !await _authorize(message, destination, token).ConfigureAwait(false))
                 return new(channel, DeliveryStatus.Suppressed, 0);
             if (_renderers.TryGetValue(channel, out var renderer))

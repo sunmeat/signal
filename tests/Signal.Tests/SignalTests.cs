@@ -329,6 +329,20 @@ public sealed class SignalTests
     }
 
     [Fact]
+    public async Task TelegramPreviewRejectsInvalidChatIdentifiersBeforeSending()
+    {
+        using var channel = HttpNotificationChannel.Telegram("123456:synthetic_token_for_unit_tests");
+        var client = Signal.Create(options => options.AddChannel(channel));
+
+        var invalid = Assert.Single(await client.Message("draft").Telegram("not-a-chat-id").PreviewDetailsAsync());
+        var valid = Assert.Single(await client.Message("draft").Telegram("-123456").PreviewDetailsAsync());
+
+        Assert.Equal(DeliveryStatus.Rejected, invalid.Status);
+        Assert.Null(invalid.Body);
+        Assert.Equal(DeliveryStatus.Preview, valid.Status);
+    }
+
+    [Fact]
     public void HtmlReportShowsRetriesAndAcceptanceWithoutEchoingChannelLabels()
     {
         var report = DeliveryReport.RenderHtml([new("<opaque-secret>", DeliveryStatus.Accepted, 3)], "uk-UA");

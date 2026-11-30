@@ -30,8 +30,8 @@ English or Ukrainian by locale and substitutes named variables. Its HTML mode
 encodes variable values suitable for HTML text nodes. Trusted templates should
 keep variables out of URLs, scripts, style rules and raw markup. The SMTP
 channel accepts HTML and attachments. Other channels reject unsupported
-formats. Preview checks routing, built-in preferences, and capabilities
-without invoking provider or authorization callbacks. `PreviewDetailsAsync`
+formats. Preview checks routing, built-in preferences, capabilities, and channel-specific
+address syntax. It skips transport and the external authorization hook. `PreviewDetailsAsync`
 adds rendered content and attachment metadata for eligible channels. It
 omits recipients and attachment bytes. Treat rendered content as sensitive.
 

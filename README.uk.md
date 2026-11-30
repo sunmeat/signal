@@ -55,6 +55,32 @@ Console.WriteLine($"Recorded notifications: {memory.Snapshot().Length}");
 
 [Документація з доставки та безпеки](https://github.com/sunmeat/signal/blob/main/docs/uk/delivery.md)
 
+## Попередній перегляд для Telegram
+
+Отримайте токен бота й ідентифікатор чату зі змінних середовища. Приклад виконує лише попередній перегляд.
+
+```csharp
+using Sunmeat.Signal;
+
+public static class TelegramExample
+{
+    public static async Task PreviewAsync(CancellationToken cancellationToken = default)
+    {
+        var token = Environment.GetEnvironmentVariable("SIGNAL_TELEGRAM_BOT_TOKEN")
+            ?? throw new InvalidOperationException("Configure the Telegram bot token.");
+        var chatId = Environment.GetEnvironmentVariable("SIGNAL_TELEGRAM_CHAT_ID")
+            ?? throw new InvalidOperationException("Configure the Telegram chat ID.");
+
+        using var channel = HttpNotificationChannel.Telegram(token);
+        var client = Signal.Create(options => options.AddChannel(channel));
+        var preview = await client.Message("Deployment completed.")
+            .Telegram(chatId)
+            .PreviewDetailsAsync(cancellationToken);
+        Console.WriteLine(preview.Single().Status);
+    }
+}
+```
+
 ## Маршрути, локалізація й HTML-звіт
 
 Режим preview повертає підготовлений текст і метадані вкладень для сумісних каналів. Резервний маршрут зупиняється після успіху або неоднозначної відповіді. Приклад записує автономний звіт із підсумками без вмісту повідомлень.

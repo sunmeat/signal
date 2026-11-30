@@ -16,7 +16,7 @@ for path in map(pathlib.Path, ('README.md', 'README.uk.md')):
     print(f'{path}: verified')
 expected_examples = [
     pathlib.Path("examples/QuickStart", name).read_text(encoding="utf-8")
-    for name in ("Program.cs", "RoutingExample.cs", "HostedExample.cs")
+    for name in ("Program.cs", "TelegramExample.cs", "RoutingExample.cs", "HostedExample.cs")
 ]
 assert examples[0] == examples[1] == expected_examples
 funding = pathlib.Path('.github/FUNDING.yml').read_text()
