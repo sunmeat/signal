@@ -34,7 +34,10 @@ for suffix, dependency in (
         assert metadata.findtext('{*}id') == name
         assert metadata.findtext('{*}version') == '1.0.0'
         deps = {item.get('id') for item in metadata.findall('.//{*}dependency')}
-        assert deps == {'Sunmeat.Signal', dependency}, deps
+        expected_deps = {'Sunmeat.Signal', dependency}
+        if suffix == 'Extensions.DependencyInjection':
+            expected_deps.add('Microsoft.Extensions.Hosting.Abstractions')
+        assert deps == expected_deps, deps
         assert all(f'lib/net{version}.0/{name}.dll' in package.namelist() for version in frameworks)
         assert package.testzip() is None
     print(f'{path}: verified')

@@ -1,4 +1,8 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup><TargetFramework>net11.0</TargetFramework><OutputType>Exe</OutputType><IsPackable>false</IsPackable></PropertyGroup>
   <ItemGroup><ProjectReference Include="../../src/Sunmeat.Signal/Sunmeat.Signal.csproj" /></ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="../../src/Sunmeat.Signal.Extensions.DependencyInjection/Sunmeat.Signal.Extensions.DependencyInjection.csproj" />
+    <ProjectReference Include="../../src/Sunmeat.Signal.Persistence.Sqlite/Sunmeat.Signal.Persistence.Sqlite.csproj" />
+  </ItemGroup>
 </Project>

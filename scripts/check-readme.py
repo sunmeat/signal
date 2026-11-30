@@ -14,7 +14,11 @@ for path in map(pathlib.Path, ('README.md', 'README.uk.md')):
         assert link in links, (path, link)
     assert prose.startswith('!['), path
     print(f'{path}: verified')
-assert examples[0] == examples[1] == [pathlib.Path("examples/QuickStart/Program.cs").read_text(encoding="utf-8")]
+expected_examples = [
+    pathlib.Path("examples/QuickStart", name).read_text(encoding="utf-8")
+    for name in ("Program.cs", "RoutingExample.cs", "HostedExample.cs")
+]
+assert examples[0] == examples[1] == expected_examples
 funding = pathlib.Path('.github/FUNDING.yml').read_text()
 assert funding.splitlines() == ['patreon: sunmeat', 'custom: https://send.monobank.ua/2YRyvEGWAn']
 print('FUNDING.yml: verified')

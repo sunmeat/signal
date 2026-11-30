@@ -46,6 +46,17 @@ public sealed record DeliveryResult(string Channel, DeliveryStatus Status, int A
     public bool IsSuccess => Status is DeliveryStatus.Accepted or DeliveryStatus.DeliveredLocally;
 }
 
+public sealed record AttachmentPreview(string FileName, string MediaType, int Bytes)
+{
+    public override string ToString() => nameof(AttachmentPreview);
+}
+
+public sealed record NotificationPreview(string Channel, DeliveryStatus Status, string? Title, string? Body,
+    bool Html, IReadOnlyList<AttachmentPreview> Attachments)
+{
+    public override string ToString() => nameof(NotificationPreview);
+}
+
 public sealed record ChannelCapabilities(bool Html = false, bool Attachments = false, int MaximumBodyCharacters = 32_768);
 
 public interface INotificationChannel
@@ -148,6 +159,24 @@ public sealed class SignalClient
         return results;
     }
 
+    public async Task<IReadOnlyList<NotificationPreview>> PreviewDetailsAsync(Notification message,
+        IReadOnlyList<Destination> destinations, CancellationToken cancellationToken = default)
+    {
+        Validate(message, destinations);
+        var previews = new List<NotificationPreview>(destinations.Count);
+        foreach (var destination in destinations)
+        {
+            cancellationToken.ThrowIfCancellationRequested();
+            Notification? rendered = null;
+            var result = await DeliverAsync(message, destination, true, cancellationToken, item => rendered = item)
+                .ConfigureAwait(false);
+            previews.Add(new(result.Channel, result.Status, rendered?.Title, rendered?.Body, rendered?.Html ?? false,
+                rendered?.Attachments.Select(item => new AttachmentPreview(item.FileName, item.MediaType, item.Content.Length))
+                    .ToArray() ?? []));
+        }
+        return previews;
+    }
+
     internal static void Validate(Notification message, IReadOnlyList<Destination> destinations)
     {
         ArgumentNullException.ThrowIfNull(message);
@@ -174,7 +203,7 @@ public sealed class SignalClient
     }
 
     private async ValueTask<DeliveryResult> DeliverAsync(Notification message, Destination destination,
-        bool preview, CancellationToken token)
+        bool preview, CancellationToken token, Action<Notification>? capturePreview = null)
     {
         var channel = destination.Channel;
         var recipient = destination.Recipient;
@@ -207,7 +236,10 @@ public sealed class SignalClient
             message.Attachments.Count > 0 && !capabilities.Attachments)
             return new(channel, DeliveryStatus.Rejected, 0);
         if (preview)
+        {
+            capturePreview?.Invoke(message);
             return new(channel, DeliveryStatus.Preview, 0);
+        }
 
         for (var attempt = 1; ; attempt++)
         {
@@ -297,6 +329,9 @@ public sealed class MessageBuilder
 
     public Task<IReadOnlyList<DeliveryResult>> PreviewAsync(CancellationToken cancellationToken = default) =>
         _client.SendAsync(_message, Destinations(), preview: true, cancellationToken: cancellationToken);
+
+    public Task<IReadOnlyList<NotificationPreview>> PreviewDetailsAsync(CancellationToken cancellationToken = default) =>
+        _client.PreviewDetailsAsync(_message, Destinations(), cancellationToken);
 
     public ValueTask<string> EnqueueAsync(INotificationQueue queue, DateTimeOffset? due = null,
         string? idempotencyKey = null, CancellationToken cancellationToken = default) =>

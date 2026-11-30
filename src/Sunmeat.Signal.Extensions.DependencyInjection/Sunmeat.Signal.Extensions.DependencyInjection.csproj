@@ -13,5 +13,6 @@
     <None Include="../../README.md;../../docs/signal.png" Pack="true" PackagePath="/" />
     <ProjectReference Include="../Sunmeat.Signal/Sunmeat.Signal.csproj" />
     <PackageReference Include="Microsoft.Extensions.DependencyInjection.Abstractions" Version="10.0.15" />
+    <PackageReference Include="Microsoft.Extensions.Hosting.Abstractions" Version="10.0.15" />
   </ItemGroup>
 </Project>

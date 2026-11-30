@@ -3,6 +3,7 @@ using System.Security.Cryptography;
 using System.Text;
 using System.Text.Json;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Hosting;
 using Sunmeat.Signal.Extensions.DependencyInjection;
 using Sunmeat.Signal;
 using Sunmeat.Signal.Persistence.Sqlite;
@@ -304,6 +305,72 @@ public sealed class SignalTests
         var service = Assert.Single(services);
         Assert.Equal(ServiceLifetime.Singleton, service.Lifetime);
         Assert.Equal(typeof(SignalClient), service.ServiceType);
+    }
+
+    [Fact]
+    public async Task DetailedPreviewReturnsRenderedContentWithoutExposingRecipientOrSending()
+    {
+        var client = Signal.Create(options =>
+        {
+            options.AddChannel(new PreviewOnlyChannel());
+            options.Render("preview-email", (message, _) => message with { Body = "<p>Rendered</p>", Html = true });
+            options.AuthorizeAsync = (_, _, _) => throw new InvalidOperationException("Preview called authorization.");
+        });
+        var preview = Assert.Single(await client.PreviewDetailsAsync(new("source")
+        {
+            Attachments = [new("document.txt", "text/plain", [1, 2])]
+        }, [new("preview-email", new("private-recipient") { Address = "private@example.test" })]));
+
+        Assert.Equal(DeliveryStatus.Preview, preview.Status);
+        Assert.Equal("<p>Rendered</p>", preview.Body);
+        Assert.Equal(new AttachmentPreview("document.txt", "text/plain", 2), Assert.Single(preview.Attachments));
+        Assert.DoesNotContain("private", JsonSerializer.Serialize(preview));
+        Assert.DoesNotContain("Rendered", preview.ToString());
+    }
+
+    [Fact]
+    public void HtmlReportShowsRetriesAndAcceptanceWithoutEchoingChannelLabels()
+    {
+        var report = DeliveryReport.RenderHtml([new("<opaque-secret>", DeliveryStatus.Accepted, 3)], "uk-UA");
+        Assert.Contains("Повторні спроби 2", report);
+        Assert.Contains("Прийнято провайдером</th><td>1", report);
+        Assert.DoesNotContain("opaque-secret", report);
+    }
+
+    [Fact]
+    public async Task HostedWorkerUsesScopedQueueAndHandlesShutdown()
+    {
+        var queue = new InMemoryNotificationQueue();
+        var delivered = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        var services = new ServiceCollection();
+        services.AddSignal(options => options.AddChannel(new Fake("test", (_, _, _) =>
+        {
+            delivered.TrySetResult();
+            return new("test", DeliveryStatus.DeliveredLocally);
+        })));
+        services.AddScoped<INotificationQueue>(_ => queue);
+        services.AddSignalWorker(new SignalWorkerOptions { PollInterval = TimeSpan.FromMilliseconds(50) });
+        await using var provider = services.BuildServiceProvider(new ServiceProviderOptions { ValidateScopes = true });
+        await queue.EnqueueAsync(new(new("scheduled"), [new("test", new("local"))], DateTimeOffset.UtcNow));
+        var worker = provider.GetRequiredService<IHostedService>();
+        using var deadline = new CancellationTokenSource(TimeSpan.FromSeconds(10));
+        await worker.StartAsync(deadline.Token);
+        try
+        {
+            await delivered.Task.WaitAsync(deadline.Token);
+        }
+        finally
+        {
+            await worker.StopAsync(deadline.Token);
+        }
+    }
+
+    private sealed class PreviewOnlyChannel : INotificationChannel
+    {
+        public string Name => "preview-email";
+        public ChannelCapabilities Capabilities => new(Html: true, Attachments: true);
+        public ValueTask<DeliveryResult> SendAsync(Notification notification, Recipient recipient, CancellationToken cancellationToken) =>
+            throw new InvalidOperationException("Preview invoked the provider.");
     }
 
     private sealed class TestClock(DateTimeOffset now) : TimeProvider

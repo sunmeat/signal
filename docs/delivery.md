@@ -12,7 +12,8 @@ Own and dispose configured disposable channels at application shutdown.
 The core package supports .NET 8–11. Install
 `Sunmeat.Signal.Persistence.Sqlite` for the persistent queue and
 `Sunmeat.Signal.Extensions.DependencyInjection` for `services.AddSignal`.
-DI registers a singleton `SignalClient`. Keep scoped services outside its
+DI registers a singleton `SignalClient`. `AddSignalWorker` starts a hosted
+queue poller that resolves the client and queue in a fresh DI scope per poll. Keep scoped services outside its
 configuration and middleware closures.
 
 ## Routing and content
@@ -30,7 +31,9 @@ encodes variable values suitable for HTML text nodes. Trusted templates should
 keep variables out of URLs, scripts, style rules and raw markup. The SMTP
 channel accepts HTML and attachments. Other channels reject unsupported
 formats. Preview checks routing, built-in preferences, and capabilities
-without invoking provider or authorization callbacks.
+without invoking provider or authorization callbacks. `PreviewDetailsAsync`
+adds rendered content and attachment metadata for eligible channels. It
+omits recipients and attachment bytes. Treat rendered content as sensitive.
 
 ## Results and retry policy
 
