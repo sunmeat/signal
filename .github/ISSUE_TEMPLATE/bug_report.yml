@@ -1,0 +1,22 @@
+name: Bug report
+description: Report a reproducible defect in Sunmeat.Signal
+body:
+  - type: input
+    id: version
+    attributes:
+      label: Package version and .NET runtime
+    validations:
+      required: true
+  - type: textarea
+    id: reproduction
+    attributes:
+      label: Minimal reproduction
+      description: Remove secrets and personal data. Report vulnerabilities privately.
+    validations:
+      required: true
+  - type: textarea
+    id: behavior
+    attributes:
+      label: Expected and actual behavior
+    validations:
+      required: true
