@@ -188,7 +188,7 @@ Independent .NET libraries with a shared philosophy: simple APIs, modularity and
 | [Sunmeat.Forge](https://github.com/sunmeat/forge) | Synthetic data and test fixtures | [NuGet](https://www.nuget.org/packages/Sunmeat.Forge) |
 | [Sunmeat.Signal](https://github.com/sunmeat/signal) **(this project)** | Multichannel notifications | [NuGet](https://www.nuget.org/packages/Sunmeat.Signal) · [Extensions.DependencyInjection](https://www.nuget.org/packages/Sunmeat.Signal.Extensions.DependencyInjection) |
 | [Sunmeat.Vault](https://github.com/sunmeat/vault) | Cryptography and secret storage | [NuGet](https://www.nuget.org/packages/Sunmeat.Vault) |
-| [Sunmeat.Portal](https://github.com/sunmeat/portal) | File systems, storage and backups | Not publicly listed |
+| [Sunmeat.Portal](https://github.com/sunmeat/portal) | File systems, storage and backups | [NuGet](https://www.nuget.org/packages/Sunmeat.Portal/) |
 | [Sunmeat.Scribe](https://github.com/sunmeat/scribe) | Document generation and processing | In development |
 | [Sunmeat.Flux](https://github.com/sunmeat/flux) | In-process Mediator, CQRS and Event Bus | In development |
 | [Sunmeat.Synapse](https://github.com/sunmeat/synapse) | Unified AI API and model routing | In development |
