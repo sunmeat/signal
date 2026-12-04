@@ -20,5 +20,5 @@ expected_examples = [
 ]
 assert examples[0] == examples[1] == expected_examples
 funding = pathlib.Path('.github/FUNDING.yml').read_text()
-assert funding.splitlines() == ['patreon: sunmeat', 'custom: https://send.monobank.ua/2YRyvEGWAn']
+assert funding.splitlines() == ['custom:', '  - https://sunmeat.dev/support']
 print('FUNDING.yml: verified')
